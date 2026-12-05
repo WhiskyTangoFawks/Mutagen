@@ -435,6 +435,7 @@ internal sealed class ModHeaderWriteLogic
             case OverriddenFormsOption.NoCheck:
                 break;
             case OverriddenFormsOption.Iterate:
+                if (!_constants.AlwaysListsOverriddenForms && !IsMaster()) break;
                 _recordContextIterationActions.Add(context =>
                 {
                     if (context.Record.FormKey.ModKey == _modKey) return;
@@ -460,6 +461,12 @@ internal sealed class ModHeaderWriteLogic
             && (registration.TriggeringRecordType == RecordTypes.DIAL
                 || registration.TriggeringRecordType == RecordTypes.SCEN
                 || registration.TriggeringRecordType == RecordTypes.DLBR);
+    }
+
+    private bool IsMaster()
+    {
+        return _mod.IsMaster
+            || (_constants.ExtensionMarksMaster && _modKey.Type != ModType.Plugin);
     }
 
     private void SetOverriddenForms(
